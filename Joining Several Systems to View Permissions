@@ -1,0 +1,19 @@
+SELECT
+    p.name AS user_or_role_name,
+    p.type_desc AS principal_type,
+    s.name AS schema_name,
+    o.name AS object_name,
+    dp.permission_name AS permission_level
+FROM
+    sys.database_principals p
+INNER JOIN
+    sys.database_permissions dp ON p.principal_id = dp.grantee_principal_id
+INNER JOIN
+    sys.objects o ON dp.major_id = o.object_id
+INNER JOIN
+    sys.schemas s ON o.schema_id = s.schema_id
+WHERE
+    p.is_ms_shipped = 0 -- Excludes system users
+ORDER BY
+    user_or_role_name,
+    object_name;
